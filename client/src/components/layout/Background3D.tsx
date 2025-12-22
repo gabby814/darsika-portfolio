@@ -11,7 +11,7 @@ const globalState = {
   maxScroll: 0,
 };
 
-function ParticlesWithParallax() {
+function ParticlesWithAutoMotion() {
   const pointsRef = useRef<THREE.Points>(null);
   const [positions] = useState(() => {
     const count = 2000;
@@ -31,17 +31,24 @@ function ParticlesWithParallax() {
   const currentRotY = useRef(0);
   const currentPosZ = useRef(0);
 
-  useFrame(() => {
+  useFrame(({ clock }) => {
     if (pointsRef.current) {
-      // Mouse-based rotation
-      targetRotX.current = globalState.mouseY * 0.3;
-      targetRotY.current = globalState.mouseX * 0.3;
+      // === AUTO MOTION ===
+      // Slow, continuous drift based on elapsed time
+      const autoRotX = Math.sin(clock.elapsedTime * 0.15) * 0.5;
+      const autoRotY = Math.cos(clock.elapsedTime * 0.1) * 0.5;
 
-      // Scroll-based depth (parallax speed: 0.5x scroll speed)
+      // === MOUSE INTERACTION ===
+      // Subtle parallax on top of auto motion
+      targetRotX.current = autoRotX + globalState.mouseY * 0.25;
+      targetRotY.current = autoRotY + globalState.mouseX * 0.25;
+
+      // === SCROLL INTERACTION ===
+      // Depth parallax (particles are the farthest layer, subtle movement)
       const scrollProgress = globalState.scrollY / (globalState.maxScroll || 1);
-      targetPosZ.current = scrollProgress * 30;
+      targetPosZ.current = scrollProgress * 20;
 
-      // Smooth easing
+      // Smooth easing for all interactions
       currentRotX.current += (targetRotX.current - currentRotX.current) * 0.08;
       currentRotY.current += (targetRotY.current - currentRotY.current) * 0.08;
       currentPosZ.current += (targetPosZ.current - currentPosZ.current) * 0.1;
@@ -49,6 +56,12 @@ function ParticlesWithParallax() {
       pointsRef.current.rotation.x = currentRotX.current;
       pointsRef.current.rotation.y = currentRotY.current;
       pointsRef.current.position.z = currentPosZ.current;
+
+      // Subtle continuous opacity pulsing for "alive" feel
+      const opacityPulse = 0.55 + Math.sin(clock.elapsedTime * 0.5) * 0.05;
+      if (pointsRef.current.material instanceof THREE.PointsMaterial) {
+        pointsRef.current.material.opacity = opacityPulse;
+      }
     }
   });
 
@@ -66,7 +79,7 @@ function ParticlesWithParallax() {
   );
 }
 
-function FloatingShapesWithParallax() {
+function FloatingShapesWithAutoMotion() {
   const group1Ref = useRef<THREE.Group>(null);
   const group2Ref = useRef<THREE.Group>(null);
   const group3Ref = useRef<THREE.Group>(null);
@@ -81,20 +94,36 @@ function FloatingShapesWithParallax() {
   const currentPos3 = useRef({ x: 0, y: -30, z: -40 });
 
   useFrame(({ clock }) => {
-    // Calculate parallax offset based on mouse position
+    // === AUTO MOTION BASE ===
+    // Continuous organic floating motion for each shape
+    const autoFloat1X = Math.sin(clock.elapsedTime * 0.2) * 3;
+    const autoFloat1Y = Math.cos(clock.elapsedTime * 0.25) * 4;
+    const autoRotate1X = Math.sin(clock.elapsedTime * 0.1) * 0.3;
+    const autoRotate1Y = Math.cos(clock.elapsedTime * 0.15) * 0.2;
+
+    const autoFloat2X = Math.cos(clock.elapsedTime * 0.18) * 4;
+    const autoFloat2Y = Math.sin(clock.elapsedTime * 0.22) * 3;
+    const autoRotate2X = Math.cos(clock.elapsedTime * 0.12) * 0.25;
+    const autoRotate2Y = Math.sin(clock.elapsedTime * 0.14) * 0.25;
+
+    const autoFloat3X = Math.sin(clock.elapsedTime * 0.16) * 2;
+    const autoFloat3Y = Math.cos(clock.elapsedTime * 0.2) * 3;
+    const autoRotate3Z = Math.sin(clock.elapsedTime * 0.1) * 0.2;
+
+    // === MOUSE INTERACTION ===
     const parallaxX = globalState.mouseX * 5;
     const parallaxY = globalState.mouseY * 5;
 
-    // Scroll parallax - different speeds for depth effect
+    // === SCROLL INTERACTION ===
     const scrollProgress = globalState.scrollY / (globalState.maxScroll || 1);
-    const scrollDepth1 = scrollProgress * 40; // Closest layer moves most
-    const scrollDepth2 = scrollProgress * 25; // Middle layer
-    const scrollDepth3 = scrollProgress * 15; // Far layer moves least
+    const scrollDepth1 = scrollProgress * 40;
+    const scrollDepth2 = scrollProgress * 25;
+    const scrollDepth3 = scrollProgress * 15;
 
-    // Shape 1 - Cyan Sphere (closest, moves most with scroll)
+    // === SHAPE 1 - Cyan Sphere (closest, most responsive) ===
     if (group1Ref.current) {
-      targetPos1.current.x = -30 + parallaxX * 0.3;
-      targetPos1.current.y = parallaxY * 0.3;
+      targetPos1.current.x = -30 + autoFloat1X + parallaxX * 0.3;
+      targetPos1.current.y = autoFloat1Y + parallaxY * 0.3;
       targetPos1.current.z = -50 + scrollDepth1;
 
       currentPos1.current.x += (targetPos1.current.x - currentPos1.current.x) * 0.1;
@@ -102,16 +131,16 @@ function FloatingShapesWithParallax() {
       currentPos1.current.z += (targetPos1.current.z - currentPos1.current.z) * 0.12;
 
       group1Ref.current.position.x = currentPos1.current.x;
-      group1Ref.current.position.y = currentPos1.current.y + Math.sin(clock.elapsedTime * 0.3) * 10;
+      group1Ref.current.position.y = currentPos1.current.y;
       group1Ref.current.position.z = currentPos1.current.z;
-      group1Ref.current.rotation.x += 0.0005;
-      group1Ref.current.rotation.y += 0.0003 + globalState.mouseX * 0.0002;
+      group1Ref.current.rotation.x = autoRotate1X + globalState.mouseY * 0.0003;
+      group1Ref.current.rotation.y = autoRotate1Y + globalState.mouseX * 0.0003;
     }
 
-    // Shape 2 - Purple Cube (middle layer)
+    // === SHAPE 2 - Purple Cube (middle layer) ===
     if (group2Ref.current) {
-      targetPos2.current.x = 40 + parallaxX * 0.4;
-      targetPos2.current.y = 20 + parallaxY * 0.4;
+      targetPos2.current.x = 40 + autoFloat2X + parallaxX * 0.4;
+      targetPos2.current.y = 20 + autoFloat2Y + parallaxY * 0.4;
       targetPos2.current.z = -60 + scrollDepth2;
 
       currentPos2.current.x += (targetPos2.current.x - currentPos2.current.x) * 0.1;
@@ -119,16 +148,16 @@ function FloatingShapesWithParallax() {
       currentPos2.current.z += (targetPos2.current.z - currentPos2.current.z) * 0.12;
 
       group2Ref.current.position.x = currentPos2.current.x;
-      group2Ref.current.position.y = currentPos2.current.y + Math.cos(clock.elapsedTime * 0.25) * 8;
+      group2Ref.current.position.y = currentPos2.current.y;
       group2Ref.current.position.z = currentPos2.current.z;
-      group2Ref.current.rotation.x -= 0.0003 + globalState.mouseY * 0.0002;
-      group2Ref.current.rotation.y -= 0.0005 + globalState.mouseX * 0.0002;
+      group2Ref.current.rotation.x = autoRotate2X - globalState.mouseY * 0.0002;
+      group2Ref.current.rotation.y = autoRotate2Y - globalState.mouseX * 0.0002;
     }
 
-    // Shape 3 - Blue Sphere (far layer, moves least with scroll)
+    // === SHAPE 3 - Blue Sphere (far layer, subtle movement) ===
     if (group3Ref.current) {
-      targetPos3.current.x = parallaxX * 0.35;
-      targetPos3.current.y = -30 + parallaxY * 0.35;
+      targetPos3.current.x = autoFloat3X + parallaxX * 0.25;
+      targetPos3.current.y = -30 + autoFloat3Y + parallaxY * 0.25;
       targetPos3.current.z = -40 + scrollDepth3;
 
       currentPos3.current.x += (targetPos3.current.x - currentPos3.current.x) * 0.1;
@@ -136,16 +165,16 @@ function FloatingShapesWithParallax() {
       currentPos3.current.z += (targetPos3.current.z - currentPos3.current.z) * 0.12;
 
       group3Ref.current.position.x = currentPos3.current.x;
-      group3Ref.current.position.y = currentPos3.current.y + Math.sin(clock.elapsedTime * 0.35) * 12;
+      group3Ref.current.position.y = currentPos3.current.y;
       group3Ref.current.position.z = currentPos3.current.z;
-      group3Ref.current.rotation.z += 0.0004;
+      group3Ref.current.rotation.z = autoRotate3Z;
       group3Ref.current.rotation.x += 0.0002 + globalState.mouseY * 0.0001;
     }
   });
 
   return (
     <>
-      {/* Cyan Sphere */}
+      {/* Cyan Sphere - Closest layer, most active */}
       <group ref={group1Ref} position={[-30, 0, -50]}>
         <Sphere args={[8, 32, 32]}>
           <meshPhongMaterial
@@ -160,7 +189,7 @@ function FloatingShapesWithParallax() {
         </Sphere>
       </group>
 
-      {/* Purple Cube */}
+      {/* Purple Cube - Middle layer */}
       <group ref={group2Ref} position={[40, 20, -60]}>
         <Box args={[12, 12, 12]}>
           <meshPhongMaterial
@@ -175,7 +204,7 @@ function FloatingShapesWithParallax() {
         </Box>
       </group>
 
-      {/* Blue Sphere */}
+      {/* Blue Sphere - Far layer, most subtle motion */}
       <group ref={group3Ref} position={[0, -30, -40]}>
         <Sphere args={[10, 32, 32]}>
           <meshPhongMaterial
@@ -193,7 +222,7 @@ function FloatingShapesWithParallax() {
   );
 }
 
-function CameraMouseInteraction() {
+function CameraWithAutoMotion() {
   const cameraRef = useRef<THREE.Camera>(null);
   const targetX = useRef(0);
   const targetY = useRef(0);
@@ -204,12 +233,19 @@ function CameraMouseInteraction() {
     cameraRef.current = state.camera;
   });
 
-  useFrame(() => {
+  useFrame(({ clock }) => {
     if (cameraRef.current) {
-      // Smooth camera movement with easing
-      targetX.current = globalState.mouseX * 2;
-      targetY.current = globalState.mouseY * 2;
+      // === AUTO MOTION ===
+      // Slow, subtle camera drift for immersive feel
+      const autoX = Math.sin(clock.elapsedTime * 0.08) * 1.5;
+      const autoY = Math.cos(clock.elapsedTime * 0.06) * 1.2;
 
+      // === MOUSE INTERACTION ===
+      // Parallax on top of auto motion
+      targetX.current = autoX + globalState.mouseX * 2;
+      targetY.current = autoY + globalState.mouseY * 2;
+
+      // Smooth easing
       currentX.current += (targetX.current - currentX.current) * 0.08;
       currentY.current += (targetY.current - currentY.current) * 0.08;
 
@@ -267,10 +303,10 @@ export default function Background3D() {
         <pointLight position={[50, 50, 50]} intensity={0.4} color="#06b6d4" />
         <pointLight position={[-50, -50, -50]} intensity={0.3} color="#8b5cf6" />
 
-        {/* 3D Elements with Mouse & Scroll Parallax */}
-        <ParticlesWithParallax />
-        <FloatingShapesWithParallax />
-        <CameraMouseInteraction />
+        {/* 3D Elements - Auto Motion + Mouse + Scroll */}
+        <ParticlesWithAutoMotion />
+        <FloatingShapesWithAutoMotion />
+        <CameraWithAutoMotion />
       </Canvas>
 
       {/* Gradient Overlay - Blends 3D with content */}
