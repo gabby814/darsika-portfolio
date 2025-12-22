@@ -36,13 +36,33 @@ export default function Contact() {
     form.reset();
   }
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+        delayChildren: 0.1,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.5 },
+    },
+  };
+
   return (
     <section id="contact" className="py-24 relative overflow-hidden">
       <div className="container mx-auto px-6 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: false, amount: 0.3 }}
           className="text-center mb-16"
         >
           <h2 className="text-4xl md:text-5xl font-bold font-heading mb-4 text-white">
@@ -56,15 +76,20 @@ export default function Contact() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-5xl mx-auto">
           
           <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: false, amount: 0.3 }}
+            variants={containerVariants}
           >
             <GlassCard className="p-8 h-full">
-              <h3 className="text-2xl font-bold text-white mb-8">Contact Information</h3>
+              <motion.h3 variants={itemVariants} className="text-2xl font-bold text-white mb-8">Contact Information</motion.h3>
               
-              <div className="space-y-8">
-                <a href="mailto:darsikanagaraja@gmail.com" className="flex items-center gap-4 group">
+              <motion.div className="space-y-8" variants={containerVariants}>
+                <motion.a 
+                  variants={itemVariants}
+                  href="mailto:darsikanagaraja@gmail.com" 
+                  className="flex items-center gap-4 group cursor-pointer"
+                >
                   <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-cyan-500/20 transition-colors">
                     <Mail className="text-white group-hover:text-cyan-400" size={24} />
                   </div>
@@ -72,9 +97,13 @@ export default function Contact() {
                     <p className="text-sm text-white/50">Email Me</p>
                     <p className="text-white font-medium group-hover:text-cyan-400 transition-colors">darsikanagaraja@gmail.com</p>
                   </div>
-                </a>
+                </motion.a>
 
-                <a href="tel:+94765448776" className="flex items-center gap-4 group">
+                <motion.a 
+                  variants={itemVariants}
+                  href="tel:+94765448776" 
+                  className="flex items-center gap-4 group cursor-pointer"
+                >
                   <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-purple-500/20 transition-colors">
                     <Phone className="text-white group-hover:text-purple-400" size={24} />
                   </div>
@@ -82,9 +111,9 @@ export default function Contact() {
                     <p className="text-sm text-white/50">Call Me</p>
                     <p className="text-white font-medium group-hover:text-purple-400 transition-colors">+94 765 448 776</p>
                   </div>
-                </a>
+                </motion.a>
 
-                <div className="flex items-center gap-4 group">
+                <motion.div variants={itemVariants} className="flex items-center gap-4 group">
                   <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-blue-500/20 transition-colors">
                     <MapPin className="text-white group-hover:text-blue-400" size={24} />
                   </div>
@@ -92,9 +121,15 @@ export default function Contact() {
                     <p className="text-sm text-white/50">Location</p>
                     <p className="text-white font-medium">Colombo, Sri Lanka</p>
                   </div>
-                </div>
+                </motion.div>
 
-                <a href="https://linkedin.com/in/darsika-nagaraja-25584b338" target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 group">
+                <motion.a 
+                  variants={itemVariants}
+                  href="https://linkedin.com/in/darsika-nagaraja-25584b338" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="flex items-center gap-4 group cursor-pointer"
+                >
                   <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-blue-600/20 transition-colors">
                     <Linkedin className="text-white group-hover:text-blue-500" size={24} />
                   </div>
@@ -102,18 +137,19 @@ export default function Contact() {
                     <p className="text-sm text-white/50">Social</p>
                     <p className="text-white font-medium group-hover:text-blue-500 transition-colors">Connect on LinkedIn</p>
                   </div>
-                </a>
-              </div>
+                </motion.a>
+              </motion.div>
             </GlassCard>
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: false, amount: 0.3 }}
+            variants={containerVariants}
           >
             <GlassCard className="p-8">
-              <h3 className="text-2xl font-bold text-white mb-6">Send a Message</h3>
+              <motion.h3 variants={itemVariants} className="text-2xl font-bold text-white mb-6">Send a Message</motion.h3>
               
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">

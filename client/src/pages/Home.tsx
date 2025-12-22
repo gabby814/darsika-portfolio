@@ -1,20 +1,15 @@
 import Navbar from "@/components/layout/Navbar";
+import MouseBackground from "@/components/layout/MouseBackground";
 import Hero from "@/components/sections/Hero";
 import About from "@/components/sections/About";
 import Projects from "@/components/sections/Projects";
 import Skills from "@/components/sections/Skills";
 import Contact from "@/components/sections/Contact";
-import { useEffect } from "react";
 
 export default function Home() {
-  
-  // Custom cursor effect setup (optional, but adds to the feel)
-  useEffect(() => {
-    // You could add a custom cursor component here if desired
-  }, []);
-
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-cyan-500/30">
+      <MouseBackground />
       <Navbar />
       
       <main>

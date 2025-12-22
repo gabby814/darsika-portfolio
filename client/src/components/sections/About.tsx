@@ -24,39 +24,59 @@ export default function About() {
     }
   ];
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+        delayChildren: 0.2,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 30 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.6 },
+    },
+  };
+
   return (
     <section id="about" className="py-24 relative overflow-hidden">
       <div className="container mx-auto px-6 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           
           <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: false, amount: 0.3 }}
+            variants={containerVariants}
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-cyan-400 text-sm font-medium mb-6">
+            <motion.div variants={itemVariants} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-cyan-400 text-sm font-medium mb-6">
               <User size={16} />
               <span>About Me</span>
-            </div>
+            </motion.div>
             
-            <h2 className="text-4xl md:text-5xl font-bold font-heading mb-6 leading-tight">
+            <motion.h2 variants={itemVariants} className="text-4xl md:text-5xl font-bold font-heading mb-6 leading-tight">
               Transforming Ideas into <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">
                 Digital Reality
               </span>
-            </h2>
+            </motion.h2>
             
-            <div className="space-y-4 text-lg text-white/70 font-light leading-relaxed">
-              <p>
+            <motion.div variants={containerVariants} className="space-y-4 text-lg text-white/70 font-light leading-relaxed">
+              <motion.p variants={itemVariants}>
                 I am a motivated and detail-oriented Information Technology undergraduate at SLIIT with hands-on experience in full-stack development, mobile app development, and modern web technologies.
-              </p>
-              <p>
+              </motion.p>
+              <motion.p variants={itemVariants}>
                 Skilled in building scalable, user-friendly applications and implementing end-to-end solutions across web and mobile platforms. My passion lies in solving complex problems through clean code and intuitive design.
-              </p>
-            </div>
+              </motion.p>
+            </motion.div>
 
-            <div className="mt-8 pt-8 border-t border-white/10">
+            <motion.div variants={itemVariants} className="mt-8 pt-8 border-t border-white/10">
                <div className="grid grid-cols-2 gap-6">
                  <div>
                    <h4 className="text-white font-semibold mb-1">Education</h4>
@@ -68,17 +88,20 @@ export default function About() {
                     <p className="text-white/60 text-sm">English, Sinhala, Tamil</p>
                  </div>
                </div>
-            </div>
+            </motion.div>
           </motion.div>
 
-          <div className="grid gap-6">
+          <motion.div 
+            className="grid gap-6"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: false, amount: 0.3 }}
+            variants={containerVariants}
+          >
             {achievements.map((item, index) => (
               <motion.div
                 key={index}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
+                variants={itemVariants}
               >
                 <GlassCard className="p-6 flex items-center gap-6 group">
                   <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform duration-300">
@@ -94,7 +117,7 @@ export default function About() {
                 </GlassCard>
               </motion.div>
             ))}
-          </div>
+          </motion.div>
           
         </div>
       </div>
