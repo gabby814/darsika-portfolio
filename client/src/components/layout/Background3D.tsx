@@ -3,8 +3,13 @@ import { Points, PointMaterial, Sphere, Box } from '@react-three/drei';
 import { useRef, useState, useEffect } from 'react';
 import * as THREE from 'three';
 
-// Store global mouse position to share across components
-const globalMouseState = { x: 0, y: 0 };
+// Global state for mouse and scroll
+const globalState = {
+  mouseX: 0,
+  mouseY: 0,
+  scrollY: 0,
+  maxScroll: 0,
+};
 
 function ParticlesWithParallax() {
   const pointsRef = useRef<THREE.Points>(null);
@@ -21,21 +26,29 @@ function ParticlesWithParallax() {
 
   const targetRotX = useRef(0);
   const targetRotY = useRef(0);
+  const targetPosZ = useRef(0);
   const currentRotX = useRef(0);
   const currentRotY = useRef(0);
+  const currentPosZ = useRef(0);
 
   useFrame(() => {
     if (pointsRef.current) {
-      // Calculate target rotation based on mouse position
-      targetRotX.current = globalMouseState.y * 0.3;
-      targetRotY.current = globalMouseState.x * 0.3;
+      // Mouse-based rotation
+      targetRotX.current = globalState.mouseY * 0.3;
+      targetRotY.current = globalState.mouseX * 0.3;
 
-      // Smooth easing (lerp) for natural movement
+      // Scroll-based depth (parallax speed: 0.5x scroll speed)
+      const scrollProgress = globalState.scrollY / (globalState.maxScroll || 1);
+      targetPosZ.current = scrollProgress * 30;
+
+      // Smooth easing
       currentRotX.current += (targetRotX.current - currentRotX.current) * 0.08;
       currentRotY.current += (targetRotY.current - currentRotY.current) * 0.08;
+      currentPosZ.current += (targetPosZ.current - currentPosZ.current) * 0.1;
 
-      pointsRef.current.rotation.x = currentRotX.current + 0.0001 * globalMouseState.x;
-      pointsRef.current.rotation.y = currentRotY.current + 0.0002 * globalMouseState.y;
+      pointsRef.current.rotation.x = currentRotX.current;
+      pointsRef.current.rotation.y = currentRotY.current;
+      pointsRef.current.position.z = currentPosZ.current;
     }
   });
 
@@ -59,59 +72,74 @@ function FloatingShapesWithParallax() {
   const group3Ref = useRef<THREE.Group>(null);
 
   // Smooth position targets
-  const targetPos1 = useRef({ x: -30, y: 0 });
-  const targetPos2 = useRef({ x: 40, y: 20 });
-  const targetPos3 = useRef({ x: 0, y: -30 });
+  const targetPos1 = useRef({ x: -30, y: 0, z: -50 });
+  const targetPos2 = useRef({ x: 40, y: 20, z: -60 });
+  const targetPos3 = useRef({ x: 0, y: -30, z: -40 });
 
-  const currentPos1 = useRef({ x: -30, y: 0 });
-  const currentPos2 = useRef({ x: 40, y: 20 });
-  const currentPos3 = useRef({ x: 0, y: -30 });
+  const currentPos1 = useRef({ x: -30, y: 0, z: -50 });
+  const currentPos2 = useRef({ x: 40, y: 20, z: -60 });
+  const currentPos3 = useRef({ x: 0, y: -30, z: -40 });
 
   useFrame(({ clock }) => {
     // Calculate parallax offset based on mouse position
-    const parallaxX = globalMouseState.x * 5;
-    const parallaxY = globalMouseState.y * 5;
+    const parallaxX = globalState.mouseX * 5;
+    const parallaxY = globalState.mouseY * 5;
 
-    // Shape 1 - Cyan Sphere
+    // Scroll parallax - different speeds for depth effect
+    const scrollProgress = globalState.scrollY / (globalState.maxScroll || 1);
+    const scrollDepth1 = scrollProgress * 40; // Closest layer moves most
+    const scrollDepth2 = scrollProgress * 25; // Middle layer
+    const scrollDepth3 = scrollProgress * 15; // Far layer moves least
+
+    // Shape 1 - Cyan Sphere (closest, moves most with scroll)
     if (group1Ref.current) {
       targetPos1.current.x = -30 + parallaxX * 0.3;
       targetPos1.current.y = parallaxY * 0.3;
+      targetPos1.current.z = -50 + scrollDepth1;
 
       currentPos1.current.x += (targetPos1.current.x - currentPos1.current.x) * 0.1;
       currentPos1.current.y += (targetPos1.current.y - currentPos1.current.y) * 0.1;
+      currentPos1.current.z += (targetPos1.current.z - currentPos1.current.z) * 0.12;
 
       group1Ref.current.position.x = currentPos1.current.x;
       group1Ref.current.position.y = currentPos1.current.y + Math.sin(clock.elapsedTime * 0.3) * 10;
+      group1Ref.current.position.z = currentPos1.current.z;
       group1Ref.current.rotation.x += 0.0005;
-      group1Ref.current.rotation.y += 0.0003 + globalMouseState.x * 0.0002;
+      group1Ref.current.rotation.y += 0.0003 + globalState.mouseX * 0.0002;
     }
 
-    // Shape 2 - Purple Cube
+    // Shape 2 - Purple Cube (middle layer)
     if (group2Ref.current) {
       targetPos2.current.x = 40 + parallaxX * 0.4;
       targetPos2.current.y = 20 + parallaxY * 0.4;
+      targetPos2.current.z = -60 + scrollDepth2;
 
       currentPos2.current.x += (targetPos2.current.x - currentPos2.current.x) * 0.1;
       currentPos2.current.y += (targetPos2.current.y - currentPos2.current.y) * 0.1;
+      currentPos2.current.z += (targetPos2.current.z - currentPos2.current.z) * 0.12;
 
       group2Ref.current.position.x = currentPos2.current.x;
       group2Ref.current.position.y = currentPos2.current.y + Math.cos(clock.elapsedTime * 0.25) * 8;
-      group2Ref.current.rotation.x -= 0.0003 + globalMouseState.y * 0.0002;
-      group2Ref.current.rotation.y -= 0.0005 + globalMouseState.x * 0.0002;
+      group2Ref.current.position.z = currentPos2.current.z;
+      group2Ref.current.rotation.x -= 0.0003 + globalState.mouseY * 0.0002;
+      group2Ref.current.rotation.y -= 0.0005 + globalState.mouseX * 0.0002;
     }
 
-    // Shape 3 - Blue Sphere
+    // Shape 3 - Blue Sphere (far layer, moves least with scroll)
     if (group3Ref.current) {
       targetPos3.current.x = parallaxX * 0.35;
       targetPos3.current.y = -30 + parallaxY * 0.35;
+      targetPos3.current.z = -40 + scrollDepth3;
 
       currentPos3.current.x += (targetPos3.current.x - currentPos3.current.x) * 0.1;
       currentPos3.current.y += (targetPos3.current.y - currentPos3.current.y) * 0.1;
+      currentPos3.current.z += (targetPos3.current.z - currentPos3.current.z) * 0.12;
 
       group3Ref.current.position.x = currentPos3.current.x;
       group3Ref.current.position.y = currentPos3.current.y + Math.sin(clock.elapsedTime * 0.35) * 12;
+      group3Ref.current.position.z = currentPos3.current.z;
       group3Ref.current.rotation.z += 0.0004;
-      group3Ref.current.rotation.x += 0.0002 + globalMouseState.y * 0.0001;
+      group3Ref.current.rotation.x += 0.0002 + globalState.mouseY * 0.0001;
     }
   });
 
@@ -179,8 +207,8 @@ function CameraMouseInteraction() {
   useFrame(() => {
     if (cameraRef.current) {
       // Smooth camera movement with easing
-      targetX.current = globalMouseState.x * 2;
-      targetY.current = globalMouseState.y * 2;
+      targetX.current = globalState.mouseX * 2;
+      targetY.current = globalState.mouseY * 2;
 
       currentX.current += (targetX.current - currentX.current) * 0.08;
       currentY.current += (targetY.current - currentY.current) * 0.08;
@@ -195,12 +223,30 @@ function CameraMouseInteraction() {
     const handleMouseMove = (e: MouseEvent) => {
       const x = (e.clientX / window.innerWidth) * 2 - 1;
       const y = -(e.clientY / window.innerHeight) * 2 + 1;
-      globalMouseState.x = x;
-      globalMouseState.y = y;
+      globalState.mouseX = x;
+      globalState.mouseY = y;
+    };
+
+    const handleScroll = () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      globalState.scrollY = scrollTop;
+      globalState.maxScroll = docHeight;
     };
 
     window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    // Initial max scroll calculation
+    setTimeout(() => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      globalState.maxScroll = docHeight;
+    }, 500);
+
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   return null;
@@ -221,7 +267,7 @@ export default function Background3D() {
         <pointLight position={[50, 50, 50]} intensity={0.4} color="#06b6d4" />
         <pointLight position={[-50, -50, -50]} intensity={0.3} color="#8b5cf6" />
 
-        {/* 3D Elements with Parallax */}
+        {/* 3D Elements with Mouse & Scroll Parallax */}
         <ParticlesWithParallax />
         <FloatingShapesWithParallax />
         <CameraMouseInteraction />
