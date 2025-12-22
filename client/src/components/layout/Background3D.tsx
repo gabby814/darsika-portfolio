@@ -3,7 +3,10 @@ import { Points, PointMaterial, Sphere, Box } from '@react-three/drei';
 import { useRef, useState, useEffect } from 'react';
 import * as THREE from 'three';
 
-function Particles() {
+// Store global mouse position to share across components
+const globalMouseState = { x: 0, y: 0 };
+
+function ParticlesWithParallax() {
   const pointsRef = useRef<THREE.Points>(null);
   const [positions] = useState(() => {
     const count = 2000;
@@ -16,10 +19,23 @@ function Particles() {
     return pos;
   });
 
+  const targetRotX = useRef(0);
+  const targetRotY = useRef(0);
+  const currentRotX = useRef(0);
+  const currentRotY = useRef(0);
+
   useFrame(() => {
     if (pointsRef.current) {
-      pointsRef.current.rotation.x += 0.0001;
-      pointsRef.current.rotation.y += 0.0002;
+      // Calculate target rotation based on mouse position
+      targetRotX.current = globalMouseState.y * 0.3;
+      targetRotY.current = globalMouseState.x * 0.3;
+
+      // Smooth easing (lerp) for natural movement
+      currentRotX.current += (targetRotX.current - currentRotX.current) * 0.08;
+      currentRotY.current += (targetRotY.current - currentRotY.current) * 0.08;
+
+      pointsRef.current.rotation.x = currentRotX.current + 0.0001 * globalMouseState.x;
+      pointsRef.current.rotation.y = currentRotY.current + 0.0002 * globalMouseState.y;
     }
   });
 
@@ -37,28 +53,65 @@ function Particles() {
   );
 }
 
-function FloatingShapes() {
+function FloatingShapesWithParallax() {
   const group1Ref = useRef<THREE.Group>(null);
   const group2Ref = useRef<THREE.Group>(null);
   const group3Ref = useRef<THREE.Group>(null);
 
+  // Smooth position targets
+  const targetPos1 = useRef({ x: -30, y: 0 });
+  const targetPos2 = useRef({ x: 40, y: 20 });
+  const targetPos3 = useRef({ x: 0, y: -30 });
+
+  const currentPos1 = useRef({ x: -30, y: 0 });
+  const currentPos2 = useRef({ x: 40, y: 20 });
+  const currentPos3 = useRef({ x: 0, y: -30 });
+
   useFrame(({ clock }) => {
+    // Calculate parallax offset based on mouse position
+    const parallaxX = globalMouseState.x * 5;
+    const parallaxY = globalMouseState.y * 5;
+
+    // Shape 1 - Cyan Sphere
     if (group1Ref.current) {
+      targetPos1.current.x = -30 + parallaxX * 0.3;
+      targetPos1.current.y = parallaxY * 0.3;
+
+      currentPos1.current.x += (targetPos1.current.x - currentPos1.current.x) * 0.1;
+      currentPos1.current.y += (targetPos1.current.y - currentPos1.current.y) * 0.1;
+
+      group1Ref.current.position.x = currentPos1.current.x;
+      group1Ref.current.position.y = currentPos1.current.y + Math.sin(clock.elapsedTime * 0.3) * 10;
       group1Ref.current.rotation.x += 0.0005;
-      group1Ref.current.rotation.y += 0.0003;
-      group1Ref.current.position.y = Math.sin(clock.elapsedTime * 0.3) * 10;
+      group1Ref.current.rotation.y += 0.0003 + globalMouseState.x * 0.0002;
     }
 
+    // Shape 2 - Purple Cube
     if (group2Ref.current) {
-      group2Ref.current.rotation.x -= 0.0003;
-      group2Ref.current.rotation.y -= 0.0005;
-      group2Ref.current.position.y = Math.cos(clock.elapsedTime * 0.25) * 8;
+      targetPos2.current.x = 40 + parallaxX * 0.4;
+      targetPos2.current.y = 20 + parallaxY * 0.4;
+
+      currentPos2.current.x += (targetPos2.current.x - currentPos2.current.x) * 0.1;
+      currentPos2.current.y += (targetPos2.current.y - currentPos2.current.y) * 0.1;
+
+      group2Ref.current.position.x = currentPos2.current.x;
+      group2Ref.current.position.y = currentPos2.current.y + Math.cos(clock.elapsedTime * 0.25) * 8;
+      group2Ref.current.rotation.x -= 0.0003 + globalMouseState.y * 0.0002;
+      group2Ref.current.rotation.y -= 0.0005 + globalMouseState.x * 0.0002;
     }
 
+    // Shape 3 - Blue Sphere
     if (group3Ref.current) {
+      targetPos3.current.x = parallaxX * 0.35;
+      targetPos3.current.y = -30 + parallaxY * 0.35;
+
+      currentPos3.current.x += (targetPos3.current.x - currentPos3.current.x) * 0.1;
+      currentPos3.current.y += (targetPos3.current.y - currentPos3.current.y) * 0.1;
+
+      group3Ref.current.position.x = currentPos3.current.x;
+      group3Ref.current.position.y = currentPos3.current.y + Math.sin(clock.elapsedTime * 0.35) * 12;
       group3Ref.current.rotation.z += 0.0004;
-      group3Ref.current.rotation.x += 0.0002;
-      group3Ref.current.position.y = Math.sin(clock.elapsedTime * 0.35) * 12;
+      group3Ref.current.rotation.x += 0.0002 + globalMouseState.y * 0.0001;
     }
   });
 
@@ -112,9 +165,12 @@ function FloatingShapes() {
   );
 }
 
-function MouseInteraction() {
+function CameraMouseInteraction() {
   const cameraRef = useRef<THREE.Camera>(null);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const targetX = useRef(0);
+  const targetY = useRef(0);
+  const currentX = useRef(0);
+  const currentY = useRef(0);
 
   useThree((state) => {
     cameraRef.current = state.camera;
@@ -122,8 +178,15 @@ function MouseInteraction() {
 
   useFrame(() => {
     if (cameraRef.current) {
-      cameraRef.current.position.x += (mousePos.x * 0.5 - cameraRef.current.position.x) * 0.05;
-      cameraRef.current.position.y += (mousePos.y * 0.5 - cameraRef.current.position.y) * 0.05;
+      // Smooth camera movement with easing
+      targetX.current = globalMouseState.x * 2;
+      targetY.current = globalMouseState.y * 2;
+
+      currentX.current += (targetX.current - currentX.current) * 0.08;
+      currentY.current += (targetY.current - currentY.current) * 0.08;
+
+      cameraRef.current.position.x = currentX.current;
+      cameraRef.current.position.y = currentY.current;
       cameraRef.current.lookAt(0, 0, 0);
     }
   });
@@ -132,7 +195,8 @@ function MouseInteraction() {
     const handleMouseMove = (e: MouseEvent) => {
       const x = (e.clientX / window.innerWidth) * 2 - 1;
       const y = -(e.clientY / window.innerHeight) * 2 + 1;
-      setMousePos({ x, y });
+      globalMouseState.x = x;
+      globalMouseState.y = y;
     };
 
     window.addEventListener('mousemove', handleMouseMove);
@@ -148,21 +212,22 @@ export default function Background3D() {
       <Canvas
         camera={{ position: [0, 0, 50], fov: 75, near: 0.1, far: 10000 }}
         style={{ background: 'transparent' }}
+        dpr={[1, 2]}
       >
         <color attach="background" args={['#0f172a']} />
 
-        {/* Lighting */}
+        {/* Lighting - Subtle, professional */}
         <ambientLight intensity={0.3} />
         <pointLight position={[50, 50, 50]} intensity={0.4} color="#06b6d4" />
         <pointLight position={[-50, -50, -50]} intensity={0.3} color="#8b5cf6" />
 
-        {/* 3D Elements */}
-        <Particles />
-        <FloatingShapes />
-        <MouseInteraction />
+        {/* 3D Elements with Parallax */}
+        <ParticlesWithParallax />
+        <FloatingShapesWithParallax />
+        <CameraMouseInteraction />
       </Canvas>
 
-      {/* Gradient Overlay */}
+      {/* Gradient Overlay - Blends 3D with content */}
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/30 to-background pointer-events-none" />
     </div>
   );
