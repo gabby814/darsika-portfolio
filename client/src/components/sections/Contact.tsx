@@ -87,25 +87,27 @@ export default function Contact() {
               className="mt-8 flex flex-col items-center gap-4 w-full max-w-xs"
             >
               <p className="text-white/60 text-sm">Choose your contact method:</p>
-              <motion.a
-                href="mailto:darsikanagaraja@gmail.com"
+              <button
+                onClick={() => {
+                  window.location.href = 'mailto:darsikanagaraja@gmail.com';
+                }}
                 data-testid="button-gmail"
-                whileHover={{ scale: 1.05, boxShadow: "0 0 25px rgba(217, 119, 6, 0.5)" }}
-                whileTap={{ scale: 0.98 }}
+                type="button"
                 className="w-full group relative"
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-amber-500 to-orange-600 rounded-xl blur-lg opacity-0 group-hover:opacity-75 transition-opacity duration-300"></div>
-                <div className="relative flex items-center justify-center gap-2 px-8 py-3 bg-white/10 hover:bg-white/15 border border-white/20 hover:border-amber-500/50 rounded-xl text-white font-semibold transition-all duration-300 backdrop-blur-sm">
+                <div className="relative flex items-center justify-center gap-2 px-8 py-3 bg-white/10 hover:bg-white/15 border border-white/20 hover:border-amber-500/50 rounded-xl text-white font-semibold transition-all duration-300 backdrop-blur-sm hover:scale-105">
                   <Mail className="w-5 h-5" />
                   Gmail
                 </div>
-              </motion.a>
+              </button>
 
               <motion.button
                 onClick={() => setShowGmailOption(false)}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 className="text-white/50 hover:text-white/80 text-sm transition-colors duration-300"
+                type="button"
               >
                 Cancel
               </motion.button>
@@ -120,20 +122,17 @@ export default function Contact() {
             <div className="flex items-center justify-center gap-16 md:gap-32">
               {/* Email */}
               <div className="flex flex-col items-center gap-4">
-                <div
+                <button
                   data-testid="link-email"
                   onClick={() => {
-                    const email = 'darsikanagaraja@gmail.com';
-                    const subject = "Let's Work Together";
-                    const body = "Hi Darsika,";
-                    window.open(`mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
+                    window.location.href = 'mailto:darsikanagaraja@gmail.com';
                   }}
+                  type="button"
                   className="w-16 h-16 rounded-xl bg-white/10 hover:bg-cyan-500/30 border border-white/20 hover:border-cyan-500 transition-all duration-300 hover:scale-110 group cursor-pointer flex items-center justify-center"
                   title="Email"
-                  role="button"
                 >
                   <Mail className="w-8 h-8 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
-                </div>
+                </button>
                 <p className="text-white/50 text-sm">Email</p>
               </div>
 
@@ -145,17 +144,17 @@ export default function Contact() {
 
               {/* Phone */}
               <div className="flex flex-col items-center gap-4">
-                <div
+                <button
                   data-testid="link-phone"
                   onClick={() => {
-                    window.open('tel:+94765448776');
+                    window.location.href = 'tel:+94765448776';
                   }}
+                  type="button"
                   className="w-16 h-16 rounded-xl bg-white/10 hover:bg-cyan-500/30 border border-white/20 hover:border-cyan-500 transition-all duration-300 hover:scale-110 group cursor-pointer flex items-center justify-center"
                   title="Phone"
-                  role="button"
                 >
                   <Phone className="w-8 h-8 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
-                </div>
+                </button>
                 <p className="text-white/50 text-sm">Phone</p>
               </div>
             </div>
