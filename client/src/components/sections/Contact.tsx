@@ -87,17 +87,29 @@ export default function Contact() {
               className="mt-8 flex flex-col items-center gap-4 w-full max-w-xs"
             >
               <p className="text-white/60 text-sm">Choose your contact method:</p>
-              <a
-                href="mailto:darsikanagaraja@gmail.com"
+              <button
+                onClick={(e) => {
+                  e.preventDefault();
+                  try {
+                    const link = document.createElement('a');
+                    link.href = 'mailto:darsikanagaraja@gmail.com';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                  } catch (err) {
+                    console.error('Error opening email:', err);
+                  }
+                }}
                 data-testid="button-gmail"
-                className="w-full group relative no-underline"
+                type="button"
+                className="w-full group relative no-underline border-none bg-transparent cursor-pointer"
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-amber-500 to-orange-600 rounded-xl blur-lg opacity-0 group-hover:opacity-75 transition-opacity duration-300"></div>
                 <div className="relative flex items-center justify-center gap-2 px-8 py-3 bg-white/10 hover:bg-white/15 border border-white/20 hover:border-amber-500/50 rounded-xl text-white font-semibold transition-all duration-300 backdrop-blur-sm hover:scale-105">
                   <Mail className="w-5 h-5" />
                   Gmail
                 </div>
-              </a>
+              </button>
 
               <motion.button
                 onClick={() => setShowGmailOption(false)}
@@ -119,14 +131,26 @@ export default function Contact() {
             <div className="flex items-center justify-center gap-16 md:gap-32">
               {/* Email */}
               <div className="flex flex-col items-center gap-4">
-                <a
-                  href="mailto:darsikanagaraja@gmail.com"
+                <button
+                  onClick={(e) => {
+                    e.preventDefault();
+                    try {
+                      const link = document.createElement('a');
+                      link.href = 'mailto:darsikanagaraja@gmail.com';
+                      document.body.appendChild(link);
+                      link.click();
+                      document.body.removeChild(link);
+                    } catch (err) {
+                      console.error('Error opening email:', err);
+                    }
+                  }}
                   data-testid="link-email"
-                  className="w-16 h-16 rounded-xl bg-white/10 hover:bg-cyan-500/30 border border-white/20 hover:border-cyan-500 transition-all duration-300 hover:scale-110 group cursor-pointer flex items-center justify-center no-underline"
+                  type="button"
+                  className="w-16 h-16 rounded-xl bg-white/10 hover:bg-cyan-500/30 border border-white/20 hover:border-cyan-500 transition-all duration-300 hover:scale-110 group cursor-pointer flex items-center justify-center border-none bg-transparent"
                   title="Email"
                 >
                   <Mail className="w-8 h-8 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
-                </a>
+                </button>
                 <p className="text-white/50 text-sm">Email</p>
               </div>
 
@@ -139,12 +163,21 @@ export default function Contact() {
               {/* Phone */}
               <div className="flex flex-col items-center gap-4">
                 <button
-                  data-testid="link-phone"
-                  onClick={() => {
-                    window.location.href = 'tel:+94765448776';
+                  onClick={(e) => {
+                    e.preventDefault();
+                    try {
+                      const link = document.createElement('a');
+                      link.href = 'tel:+94765448776';
+                      document.body.appendChild(link);
+                      link.click();
+                      document.body.removeChild(link);
+                    } catch (err) {
+                      console.error('Error opening phone:', err);
+                    }
                   }}
+                  data-testid="link-phone"
                   type="button"
-                  className="w-16 h-16 rounded-xl bg-white/10 hover:bg-cyan-500/30 border border-white/20 hover:border-cyan-500 transition-all duration-300 hover:scale-110 group cursor-pointer flex items-center justify-center"
+                  className="w-16 h-16 rounded-xl bg-white/10 hover:bg-cyan-500/30 border border-white/20 hover:border-cyan-500 transition-all duration-300 hover:scale-110 group cursor-pointer flex items-center justify-center border-none bg-transparent"
                   title="Phone"
                 >
                   <Phone className="w-8 h-8 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
