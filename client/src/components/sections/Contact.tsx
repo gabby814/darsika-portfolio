@@ -119,17 +119,17 @@ export default function Contact() {
           >
             <div className="grid grid-cols-2 md:grid-cols-3 gap-8 text-center">
               <a
-                href="mailto:darsikanagaraja@gmail.com"
+                href="mailto:darsikanagaraja@gmail.com?subject=Let's Work Together&body=Hi Darsika,"
                 data-testid="link-email"
-                className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-white/10 hover:bg-cyan-500/20 border border-white/20 hover:border-cyan-500/50 transition-all duration-300 hover:scale-125 group cursor-pointer"
+                className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-white/10 hover:bg-cyan-500/20 border border-white/20 hover:border-cyan-500/50 transition-all duration-300 hover:scale-125 group cursor-pointer no-underline"
                 title="Email"
               >
                 <Mail className="w-7 h-7 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
               </a>
               <a
-                href="tel:+94765448776"
+                href="tel:+94-765-448-776"
                 data-testid="link-phone"
-                className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-white/10 hover:bg-cyan-500/20 border border-white/20 hover:border-cyan-500/50 transition-all duration-300 hover:scale-125 group cursor-pointer"
+                className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-white/10 hover:bg-cyan-500/20 border border-white/20 hover:border-cyan-500/50 transition-all duration-300 hover:scale-125 group cursor-pointer no-underline"
                 title="Phone"
               >
                 <Phone className="w-7 h-7 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
