@@ -112,31 +112,51 @@ export default function Contact() {
             </motion.div>
           )}
 
-          {/* Contact Info */}
+          {/* Contact Info - Symmetric Layout */}
           <motion.div
             variants={itemVariants}
-            className="mt-16 pt-12 border-t border-white/10 w-full max-w-xl"
+            className="mt-16 pt-12 border-t border-white/10 w-full max-w-2xl"
           >
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-8 text-center">
-              <a
-                href="mailto:darsikanagaraja@gmail.com?subject=Let's Work Together&body=Hi Darsika,"
-                data-testid="link-email"
-                className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-white/10 hover:bg-cyan-500/20 border border-white/20 hover:border-cyan-500/50 transition-all duration-300 hover:scale-125 group cursor-pointer no-underline"
-                title="Email"
-              >
-                <Mail className="w-7 h-7 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
-              </a>
-              <a
-                href="tel:+94-765-448-776"
-                data-testid="link-phone"
-                className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-white/10 hover:bg-cyan-500/20 border border-white/20 hover:border-cyan-500/50 transition-all duration-300 hover:scale-125 group cursor-pointer no-underline"
-                title="Phone"
-              >
-                <Phone className="w-7 h-7 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
-              </a>
-              <div>
-                <p className="text-white/50 text-sm mb-2">Location</p>
+            <div className="flex items-center justify-center gap-16 md:gap-32">
+              {/* Email */}
+              <div className="flex flex-col items-center gap-4">
+                <div
+                  data-testid="link-email"
+                  onClick={() => {
+                    const email = 'darsikanagaraja@gmail.com';
+                    const subject = "Let's Work Together";
+                    const body = "Hi Darsika,";
+                    window.open(`mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
+                  }}
+                  className="w-16 h-16 rounded-xl bg-white/10 hover:bg-cyan-500/30 border border-white/20 hover:border-cyan-500 transition-all duration-300 hover:scale-110 group cursor-pointer flex items-center justify-center"
+                  title="Email"
+                  role="button"
+                >
+                  <Mail className="w-8 h-8 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
+                </div>
+                <p className="text-white/50 text-sm">Email</p>
+              </div>
+
+              {/* Location - Center */}
+              <div className="flex flex-col items-center">
+                <p className="text-white/50 text-sm mb-1">Location</p>
                 <p className="text-white font-medium">Colombo, Sri Lanka</p>
+              </div>
+
+              {/* Phone */}
+              <div className="flex flex-col items-center gap-4">
+                <div
+                  data-testid="link-phone"
+                  onClick={() => {
+                    window.open('tel:+94765448776');
+                  }}
+                  className="w-16 h-16 rounded-xl bg-white/10 hover:bg-cyan-500/30 border border-white/20 hover:border-cyan-500 transition-all duration-300 hover:scale-110 group cursor-pointer flex items-center justify-center"
+                  title="Phone"
+                  role="button"
+                >
+                  <Phone className="w-8 h-8 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
+                </div>
+                <p className="text-white/50 text-sm">Phone</p>
               </div>
             </div>
           </motion.div>
