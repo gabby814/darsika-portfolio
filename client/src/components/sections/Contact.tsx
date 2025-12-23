@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Mail } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 import { Button } from "../ui/button";
 import { useState } from "react";
 
@@ -118,26 +118,32 @@ export default function Contact() {
             className="mt-16 pt-12 border-t border-white/10 w-full max-w-xl"
           >
             <div className="grid grid-cols-2 md:grid-cols-3 gap-8 text-center">
-              <div>
-                <p className="text-white/50 text-sm mb-2">Email</p>
+              <motion.div
+                whileHover={{ scale: 1.2 }}
+                whileTap={{ scale: 0.95 }}
+              >
                 <a
                   href="mailto:darsikanagaraja@gmail.com"
                   data-testid="link-email"
-                  className="text-cyan-400 hover:text-cyan-300 transition-colors font-medium"
+                  className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-white/10 hover:bg-cyan-500/20 border border-white/20 hover:border-cyan-500/50 transition-all duration-300 group"
+                  title="Email"
                 >
-                  darsikanagaraja@gmail.com
+                  <Mail className="w-7 h-7 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
                 </a>
-              </div>
-              <div>
-                <p className="text-white/50 text-sm mb-2">Phone</p>
+              </motion.div>
+              <motion.div
+                whileHover={{ scale: 1.2 }}
+                whileTap={{ scale: 0.95 }}
+              >
                 <a
                   href="tel:+94765448776"
                   data-testid="link-phone"
-                  className="text-cyan-400 hover:text-cyan-300 transition-colors font-medium"
+                  className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-white/10 hover:bg-cyan-500/20 border border-white/20 hover:border-cyan-500/50 transition-all duration-300 group"
+                  title="Phone"
                 >
-                  +94 765 448 776
+                  <Phone className="w-7 h-7 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
                 </a>
-              </div>
+              </motion.div>
               <div>
                 <p className="text-white/50 text-sm mb-2">Location</p>
                 <p className="text-white font-medium">Colombo, Sri Lanka</p>
