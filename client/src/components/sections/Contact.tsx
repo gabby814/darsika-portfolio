@@ -118,26 +118,28 @@ export default function Contact() {
             className="mt-16 pt-12 border-t border-white/10 w-full max-w-xl"
           >
             <div className="grid grid-cols-2 md:grid-cols-3 gap-8 text-center">
-              <motion.a
-                href="mailto:darsikanagaraja@gmail.com"
+              <motion.button
+                onClick={() => window.location.href = 'mailto:darsikanagaraja@gmail.com'}
                 data-testid="link-email"
                 whileHover={{ scale: 1.2 }}
                 whileTap={{ scale: 0.95 }}
+                type="button"
                 className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-white/10 hover:bg-cyan-500/20 border border-white/20 hover:border-cyan-500/50 transition-all duration-300 group cursor-pointer"
                 title="Email"
               >
                 <Mail className="w-7 h-7 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
-              </motion.a>
-              <motion.a
-                href="tel:+94765448776"
+              </motion.button>
+              <motion.button
+                onClick={() => window.location.href = 'tel:+94765448776'}
                 data-testid="link-phone"
                 whileHover={{ scale: 1.2 }}
                 whileTap={{ scale: 0.95 }}
+                type="button"
                 className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-white/10 hover:bg-cyan-500/20 border border-white/20 hover:border-cyan-500/50 transition-all duration-300 group cursor-pointer"
                 title="Phone"
               >
                 <Phone className="w-7 h-7 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
-              </motion.a>
+              </motion.button>
               <div>
                 <p className="text-white/50 text-sm mb-2">Location</p>
                 <p className="text-white font-medium">Colombo, Sri Lanka</p>
