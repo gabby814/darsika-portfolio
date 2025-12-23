@@ -1,10 +1,24 @@
 import { motion } from "framer-motion";
-import { Mail, Phone } from "lucide-react";
+import { Mail, Phone, Check } from "lucide-react";
 import { Button } from "../ui/button";
 import { useState } from "react";
 
 export default function Contact() {
   const [showGmailOption, setShowGmailOption] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedPhone, setCopiedPhone] = useState(false);
+
+  const copyToClipboard = (text: string, type: 'email' | 'phone') => {
+    navigator.clipboard.writeText(text).then(() => {
+      if (type === 'email') {
+        setCopiedEmail(true);
+        setTimeout(() => setCopiedEmail(false), 2000);
+      } else {
+        setCopiedPhone(true);
+        setTimeout(() => setCopiedPhone(false), 2000);
+      }
+    });
+  };
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -88,26 +102,24 @@ export default function Contact() {
             >
               <p className="text-white/60 text-sm">Choose your contact method:</p>
               <button
-                onClick={(e) => {
-                  e.preventDefault();
-                  try {
-                    const link = document.createElement('a');
-                    link.href = 'mailto:darsikanagaraja@gmail.com';
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                  } catch (err) {
-                    console.error('Error opening email:', err);
-                  }
-                }}
+                onClick={() => copyToClipboard('darsikanagaraja@gmail.com', 'email')}
                 data-testid="button-gmail"
                 type="button"
                 className="w-full group relative no-underline border-none bg-transparent cursor-pointer"
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-amber-500 to-orange-600 rounded-xl blur-lg opacity-0 group-hover:opacity-75 transition-opacity duration-300"></div>
                 <div className="relative flex items-center justify-center gap-2 px-8 py-3 bg-white/10 hover:bg-white/15 border border-white/20 hover:border-amber-500/50 rounded-xl text-white font-semibold transition-all duration-300 backdrop-blur-sm hover:scale-105">
-                  <Mail className="w-5 h-5" />
-                  Gmail
+                  {copiedEmail ? (
+                    <>
+                      <Check className="w-5 h-5" />
+                      Copied!
+                    </>
+                  ) : (
+                    <>
+                      <Mail className="w-5 h-5" />
+                      Copy Email
+                    </>
+                  )}
                 </div>
               </button>
 
@@ -132,26 +144,19 @@ export default function Contact() {
               {/* Email */}
               <div className="flex flex-col items-center gap-4">
                 <button
-                  onClick={(e) => {
-                    e.preventDefault();
-                    try {
-                      const link = document.createElement('a');
-                      link.href = 'mailto:darsikanagaraja@gmail.com';
-                      document.body.appendChild(link);
-                      link.click();
-                      document.body.removeChild(link);
-                    } catch (err) {
-                      console.error('Error opening email:', err);
-                    }
-                  }}
+                  onClick={() => copyToClipboard('darsikanagaraja@gmail.com', 'email')}
                   data-testid="link-email"
                   type="button"
-                  className="w-16 h-16 rounded-xl bg-white/10 hover:bg-cyan-500/30 border border-white/20 hover:border-cyan-500 transition-all duration-300 hover:scale-110 group cursor-pointer flex items-center justify-center border-none bg-transparent"
-                  title="Email"
+                  className="w-16 h-16 rounded-xl bg-white/10 hover:bg-cyan-500/30 border border-white/20 hover:border-cyan-500 transition-all duration-300 hover:scale-110 group cursor-pointer flex items-center justify-center"
+                  title="Click to copy email"
                 >
-                  <Mail className="w-8 h-8 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
+                  {copiedEmail ? (
+                    <Check className="w-8 h-8 text-green-400" />
+                  ) : (
+                    <Mail className="w-8 h-8 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
+                  )}
                 </button>
-                <p className="text-white/50 text-sm">Email</p>
+                <p className="text-white/50 text-sm">{copiedEmail ? 'Copied!' : 'Email'}</p>
               </div>
 
               {/* Location - Center */}
@@ -163,26 +168,19 @@ export default function Contact() {
               {/* Phone */}
               <div className="flex flex-col items-center gap-4">
                 <button
-                  onClick={(e) => {
-                    e.preventDefault();
-                    try {
-                      const link = document.createElement('a');
-                      link.href = 'tel:+94765448776';
-                      document.body.appendChild(link);
-                      link.click();
-                      document.body.removeChild(link);
-                    } catch (err) {
-                      console.error('Error opening phone:', err);
-                    }
-                  }}
+                  onClick={() => copyToClipboard('+94765448776', 'phone')}
                   data-testid="link-phone"
                   type="button"
-                  className="w-16 h-16 rounded-xl bg-white/10 hover:bg-cyan-500/30 border border-white/20 hover:border-cyan-500 transition-all duration-300 hover:scale-110 group cursor-pointer flex items-center justify-center border-none bg-transparent"
-                  title="Phone"
+                  className="w-16 h-16 rounded-xl bg-white/10 hover:bg-cyan-500/30 border border-white/20 hover:border-cyan-500 transition-all duration-300 hover:scale-110 group cursor-pointer flex items-center justify-center"
+                  title="Click to copy phone"
                 >
-                  <Phone className="w-8 h-8 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
+                  {copiedPhone ? (
+                    <Check className="w-8 h-8 text-green-400" />
+                  ) : (
+                    <Phone className="w-8 h-8 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
+                  )}
                 </button>
-                <p className="text-white/50 text-sm">Phone</p>
+                <p className="text-white/50 text-sm">{copiedPhone ? 'Copied!' : 'Phone'}</p>
               </div>
             </div>
           </motion.div>
