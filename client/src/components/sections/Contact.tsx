@@ -1,47 +1,17 @@
 import { motion } from "framer-motion";
-import { useForm } from "react-hook-form";
-import GlassCard from "../ui/GlassCard";
-import { Mail, Phone, MapPin, Send, Linkedin } from "lucide-react";
-import { Input } from "../ui/input";
-import { Textarea } from "../ui/textarea";
+import { Mail } from "lucide-react";
 import { Button } from "../ui/button";
-import { useToast } from "@/hooks/use-toast";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
-
-const formSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Invalid email address"),
-  message: z.string().min(10, "Message must be at least 10 characters"),
-});
+import { useState } from "react";
 
 export default function Contact() {
-  const { toast } = useToast();
-  
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      message: "",
-    },
-  });
-
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    toast({
-      title: "Message Sent!",
-      description: "Thanks for reaching out. I'll get back to you soon.",
-    });
-    form.reset();
-  }
+  const [showGmailOption, setShowGmailOption] = useState(false);
 
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.1,
+        staggerChildren: 0.15,
         delayChildren: 0.1,
       },
     },
@@ -52,158 +22,130 @@ export default function Contact() {
     visible: {
       opacity: 1,
       y: 0,
+      transition: { duration: 0.6 },
+    },
+  };
+
+  const scaleVariants = {
+    hidden: { opacity: 0, scale: 0.8 },
+    visible: {
+      opacity: 1,
+      scale: 1,
       transition: { duration: 0.5 },
     },
   };
 
   return (
-    <section id="contact" className="py-24 relative overflow-hidden">
+    <section id="contact" className="py-32 relative overflow-hidden">
       <div className="container mx-auto px-6 relative z-10">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial="hidden"
+          whileInView="visible"
           viewport={{ once: false, amount: 0.3 }}
-          className="text-center mb-16"
+          variants={containerVariants}
+          className="flex flex-col items-center justify-center max-w-2xl mx-auto"
         >
-          <h2 className="text-4xl md:text-5xl font-bold font-heading mb-4 text-white">
-            Let's <span className="text-cyan-400">Connect</span>
-          </h2>
-          <p className="text-white/60 max-w-xl mx-auto">
-            Have a project in mind or want to discuss new opportunities? I'm always open to interesting conversations.
-          </p>
+          {/* Heading */}
+          <motion.h2
+            variants={itemVariants}
+            className="text-5xl md:text-6xl font-bold font-heading text-white mb-6 text-center leading-tight"
+          >
+            Ready to <span className="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">Hire Me?</span>
+          </motion.h2>
+
+          {/* Description */}
+          <motion.p
+            variants={itemVariants}
+            className="text-lg text-white/70 text-center mb-12 leading-relaxed max-w-xl"
+          >
+            I'm a passionate Full Stack Developer with expertise in building modern web applications. 
+            Let's discuss how I can help bring your ideas to life with cutting-edge technology and clean code.
+          </motion.p>
+
+          {/* Main Hire Me Button */}
+          <motion.div variants={itemVariants} className="w-full max-w-xs">
+            <motion.button
+              onClick={() => setShowGmailOption(!showGmailOption)}
+              data-testid="button-hire-me"
+              whileHover={{ scale: 1.05, boxShadow: "0 0 30px rgba(6, 182, 212, 0.6)" }}
+              whileTap={{ scale: 0.98 }}
+              className="w-full relative group"
+            >
+              <div className="absolute inset-0 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-xl blur-lg opacity-75 group-hover:opacity-100 transition-opacity duration-300"></div>
+              <div className="relative px-8 py-4 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 rounded-xl text-white font-bold text-lg shadow-lg border-0 transition-all duration-300">
+                Hire Me
+              </div>
+            </motion.button>
+          </motion.div>
+
+          {/* Gmail Option */}
+          {showGmailOption && (
+            <motion.div
+              variants={scaleVariants}
+              initial="hidden"
+              animate="visible"
+              exit="hidden"
+              className="mt-8 flex flex-col items-center gap-4 w-full max-w-xs"
+            >
+              <p className="text-white/60 text-sm">Choose your contact method:</p>
+              <motion.a
+                href="mailto:darsikanagaraja@gmail.com"
+                data-testid="button-gmail"
+                whileHover={{ scale: 1.05, boxShadow: "0 0 25px rgba(217, 119, 6, 0.5)" }}
+                whileTap={{ scale: 0.98 }}
+                className="w-full group relative"
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-amber-500 to-orange-600 rounded-xl blur-lg opacity-0 group-hover:opacity-75 transition-opacity duration-300"></div>
+                <div className="relative flex items-center justify-center gap-2 px-8 py-3 bg-white/10 hover:bg-white/15 border border-white/20 hover:border-amber-500/50 rounded-xl text-white font-semibold transition-all duration-300 backdrop-blur-sm">
+                  <Mail className="w-5 h-5" />
+                  Gmail
+                </div>
+              </motion.a>
+
+              <motion.button
+                onClick={() => setShowGmailOption(false)}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="text-white/50 hover:text-white/80 text-sm transition-colors duration-300"
+              >
+                Cancel
+              </motion.button>
+            </motion.div>
+          )}
+
+          {/* Contact Info */}
+          <motion.div
+            variants={itemVariants}
+            className="mt-16 pt-12 border-t border-white/10 w-full max-w-xl"
+          >
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-8 text-center">
+              <div>
+                <p className="text-white/50 text-sm mb-2">Email</p>
+                <a
+                  href="mailto:darsikanagaraja@gmail.com"
+                  data-testid="link-email"
+                  className="text-cyan-400 hover:text-cyan-300 transition-colors font-medium"
+                >
+                  darsikanagaraja@gmail.com
+                </a>
+              </div>
+              <div>
+                <p className="text-white/50 text-sm mb-2">Phone</p>
+                <a
+                  href="tel:+94765448776"
+                  data-testid="link-phone"
+                  className="text-cyan-400 hover:text-cyan-300 transition-colors font-medium"
+                >
+                  +94 765 448 776
+                </a>
+              </div>
+              <div>
+                <p className="text-white/50 text-sm mb-2">Location</p>
+                <p className="text-white font-medium">Colombo, Sri Lanka</p>
+              </div>
+            </div>
+          </motion.div>
         </motion.div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-5xl mx-auto">
-          
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: false, amount: 0.3 }}
-            variants={containerVariants}
-          >
-            <GlassCard className="p-8 h-full">
-              <motion.h3 variants={itemVariants} className="text-2xl font-bold text-white mb-8">Contact Information</motion.h3>
-              
-              <motion.div className="space-y-8" variants={containerVariants}>
-                <motion.a 
-                  variants={itemVariants}
-                  href="mailto:darsikanagaraja@gmail.com" 
-                  className="flex items-center gap-4 group cursor-pointer"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-cyan-500/20 transition-colors">
-                    <Mail className="text-white group-hover:text-cyan-400" size={24} />
-                  </div>
-                  <div>
-                    <p className="text-sm text-white/50">Email Me</p>
-                    <p className="text-white font-medium group-hover:text-cyan-400 transition-colors">darsikanagaraja@gmail.com</p>
-                  </div>
-                </motion.a>
-
-                <motion.a 
-                  variants={itemVariants}
-                  href="tel:+94765448776" 
-                  className="flex items-center gap-4 group cursor-pointer"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-purple-500/20 transition-colors">
-                    <Phone className="text-white group-hover:text-purple-400" size={24} />
-                  </div>
-                  <div>
-                    <p className="text-sm text-white/50">Call Me</p>
-                    <p className="text-white font-medium group-hover:text-purple-400 transition-colors">+94 765 448 776</p>
-                  </div>
-                </motion.a>
-
-                <motion.div variants={itemVariants} className="flex items-center gap-4 group">
-                  <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-blue-500/20 transition-colors">
-                    <MapPin className="text-white group-hover:text-blue-400" size={24} />
-                  </div>
-                  <div>
-                    <p className="text-sm text-white/50">Location</p>
-                    <p className="text-white font-medium">Colombo, Sri Lanka</p>
-                  </div>
-                </motion.div>
-
-                <motion.a 
-                  variants={itemVariants}
-                  href="https://linkedin.com/in/darsika-nagaraja-25584b338" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="flex items-center gap-4 group cursor-pointer"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center group-hover:bg-blue-600/20 transition-colors">
-                    <Linkedin className="text-white group-hover:text-blue-500" size={24} />
-                  </div>
-                  <div>
-                    <p className="text-sm text-white/50">Social</p>
-                    <p className="text-white font-medium group-hover:text-blue-500 transition-colors">Connect on LinkedIn</p>
-                  </div>
-                </motion.a>
-              </motion.div>
-            </GlassCard>
-          </motion.div>
-
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: false, amount: 0.3 }}
-            variants={containerVariants}
-          >
-            <GlassCard className="p-8">
-              <motion.h3 variants={itemVariants} className="text-2xl font-bold text-white mb-6">Send a Message</motion.h3>
-              
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" data-testid="form-contact">
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-white/70">Name</FormLabel>
-                        <FormControl>
-                          <Input data-testid="input-name" placeholder="Your Name" {...field} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-cyan-500/50 focus:ring-cyan-500/20" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-white/70">Email</FormLabel>
-                        <FormControl>
-                          <Input data-testid="input-email" placeholder="your@email.com" {...field} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-cyan-500/50 focus:ring-cyan-500/20" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="message"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-white/70">Message</FormLabel>
-                        <FormControl>
-                          <Textarea data-testid="textarea-message" placeholder="How can I help you?" {...field} className="min-h-[120px] bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-cyan-500/50 focus:ring-cyan-500/20" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <Button data-testid="button-submit-message" type="submit" disabled={form.formState.isSubmitting} className="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold py-6 shadow-lg shadow-cyan-500/25 border-0 disabled:opacity-50 disabled:cursor-not-allowed transition-all">
-                    {form.formState.isSubmitting ? "Sending..." : "Send Message"} <Send className="ml-2 w-4 h-4" />
-                  </Button>
-                </form>
-              </Form>
-            </GlassCard>
-          </motion.div>
-
-        </div>
       </div>
     </section>
   );
