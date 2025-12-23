@@ -152,7 +152,7 @@ export default function Contact() {
               <motion.h3 variants={itemVariants} className="text-2xl font-bold text-white mb-6">Send a Message</motion.h3>
               
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" data-testid="form-contact">
                   <FormField
                     control={form.control}
                     name="name"
@@ -160,7 +160,7 @@ export default function Contact() {
                       <FormItem>
                         <FormLabel className="text-white/70">Name</FormLabel>
                         <FormControl>
-                          <Input placeholder="Your Name" {...field} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-cyan-500/50 focus:ring-cyan-500/20" />
+                          <Input data-testid="input-name" placeholder="Your Name" {...field} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-cyan-500/50 focus:ring-cyan-500/20" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -174,7 +174,7 @@ export default function Contact() {
                       <FormItem>
                         <FormLabel className="text-white/70">Email</FormLabel>
                         <FormControl>
-                          <Input placeholder="your@email.com" {...field} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-cyan-500/50 focus:ring-cyan-500/20" />
+                          <Input data-testid="input-email" placeholder="your@email.com" {...field} className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-cyan-500/50 focus:ring-cyan-500/20" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -188,15 +188,15 @@ export default function Contact() {
                       <FormItem>
                         <FormLabel className="text-white/70">Message</FormLabel>
                         <FormControl>
-                          <Textarea placeholder="How can I help you?" {...field} className="min-h-[120px] bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-cyan-500/50 focus:ring-cyan-500/20" />
+                          <Textarea data-testid="textarea-message" placeholder="How can I help you?" {...field} className="min-h-[120px] bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-cyan-500/50 focus:ring-cyan-500/20" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
 
-                  <Button type="submit" className="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold py-6 shadow-lg shadow-cyan-500/25 border-0">
-                    Send Message <Send className="ml-2 w-4 h-4" />
+                  <Button data-testid="button-submit-message" type="submit" disabled={form.formState.isSubmitting} className="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold py-6 shadow-lg shadow-cyan-500/25 border-0 disabled:opacity-50 disabled:cursor-not-allowed transition-all">
+                    {form.formState.isSubmitting ? "Sending..." : "Send Message"} <Send className="ml-2 w-4 h-4" />
                   </Button>
                 </form>
               </Form>

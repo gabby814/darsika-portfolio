@@ -229,6 +229,8 @@ function CameraAutoMotion() {
 }
 
 export default function Background3D() {
+  const [canvasError, setCanvasError] = useState(false);
+
   useEffect(() => {
     // Debounced mouse move for better performance
     let mouseTimeout: NodeJS.Timeout;
@@ -242,7 +244,7 @@ export default function Background3D() {
       mouseTimeout = setTimeout(() => {
         globalState.mouseX = lerp(globalState.mouseX, 0, 0.05);
         globalState.mouseY = lerp(globalState.mouseY, 0, 0.05);
-      }, 3000); // Return to center after 3 seconds of no movement
+      }, 3000);
     };
 
     const handleScroll = () => {
@@ -252,7 +254,6 @@ export default function Background3D() {
     window.addEventListener('mousemove', handleMouseMove);
     window.addEventListener('scroll', handleScroll, { passive: true });
 
-    // Recalculate max scroll on resize
     const handleResize = () => {
       globalState.maxScroll = document.documentElement.scrollHeight - window.innerHeight;
     };
@@ -270,6 +271,15 @@ export default function Background3D() {
     };
   }, []);
 
+  if (canvasError) {
+    return (
+      <div className="fixed inset-0 w-full h-full z-0 pointer-events-none">
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950" />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/30 to-background pointer-events-none" />
+      </div>
+    );
+  }
+
   return (
     <div className="fixed inset-0 w-full h-full z-0 pointer-events-none">
       <Canvas
@@ -277,6 +287,7 @@ export default function Background3D() {
         style={{ background: 'transparent' }}
         dpr={[1, 1.5]}
         performance={{ min: 0.5 }}
+        onError={() => setCanvasError(true)}
       >
         <color attach="background" args={['#0f172a']} />
 
