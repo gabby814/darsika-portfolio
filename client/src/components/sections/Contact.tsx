@@ -58,8 +58,7 @@ export default function Contact() {
             variants={itemVariants}
             className="text-lg text-white/70 text-center mb-12 leading-relaxed max-w-xl"
           >
-            I'm a passionate Full Stack Developer with expertise in building modern web applications. 
-            Let's discuss how I can help bring your ideas to life with cutting-edge technology and clean code.
+            I'm actively looking for opportunities to contribute my skills and creativity to a forward-thinking company. If you're searching for a dedicated developer who values clean code, modern design, and impactful user experiences, I'd love to be part of your team. Hire me to help build reliable, high-quality solutions for your company.
           </motion.p>
 
           {/* Main Hire Me Button */}
