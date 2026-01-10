@@ -1,54 +1,45 @@
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Points, PointMaterial } from "@react-three/drei";
 import { useRef, useState } from "react";
+import { Canvas, useFrame, ThreeElements } from "@react-three/fiber";
+import { Points, PointMaterial } from "@react-three/drei";
 import { motion } from "framer-motion";
-import { ArrowRight, Github, Linkedin, Mail } from "lucide-react";
+import { ArrowRight, Github, Linkedin, Mail, Download } from "lucide-react";
+import * as THREE from "three";
 
-function generateSpherePoints(count: number, radius: number) {
+/* ----------------------------- */
+/* Utils */
+function generateSpherePoints(count: number, radius: number): Float32Array {
   const points = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
     const theta = Math.random() * Math.PI * 2;
     const phi = Math.acos(2 * Math.random() - 1);
-    const r = Math.cbrt(Math.random()) * radius; 
-
-    const x = r * Math.sin(phi) * Math.cos(theta);
-    const y = r * Math.sin(phi) * Math.sin(theta);
-    const z = r * Math.cos(phi);
-
-    points[i * 3] = x;
-    points[i * 3 + 1] = y;
-    points[i * 3 + 2] = z;
+    const r = Math.cbrt(Math.random()) * radius;
+    points[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    points[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+    points[i * 3 + 2] = r * Math.cos(phi);
   }
   return points;
 }
 
-function StarField(props: any) {
-  const ref = useRef<any>(null);
-  const [sphere] = useState(() => generateSpherePoints(5000, 1.5));
+/* ----------------------------- */
+/* StarField */
+function StarField(props: ThreeElements["group"]) {
+  const pointsRef = useRef<THREE.Points>(null!);
+  const [positions] = useState(() => generateSpherePoints(4000, 1.5));
 
   useFrame((state, delta) => {
-    if (ref.current) {
-      // Constant rotation
-      ref.current.rotation.x -= delta / 15;
-      ref.current.rotation.y -= delta / 20;
-
-      // Mouse interaction (parallax)
-      const { mouse } = state;
-      // Softly lerp towards mouse position for smoother effect if we wanted, 
-      // but direct addition is fine for subtle drift
-      ref.current.rotation.x += mouse.y * 0.005;
-      ref.current.rotation.y += mouse.x * 0.005;
-    }
+    if (!pointsRef.current) return;
+    pointsRef.current.rotation.x -= delta / 20;
+    pointsRef.current.rotation.y -= delta / 30;
   });
 
   return (
-    <group rotation={[0, 0, Math.PI / 4]}>
-      <Points ref={ref} positions={sphere} stride={3} frustumCulled={false} {...props}>
+    <group rotation={[0, 0, Math.PI / 4]} {...props}>
+      <Points ref={pointsRef} positions={positions} stride={3}>
         <PointMaterial
           transparent
           color="#06b6d4"
           size={0.002}
-          sizeAttenuation={true}
+          sizeAttenuation
           depthWrite={false}
         />
       </Points>
@@ -56,79 +47,121 @@ function StarField(props: any) {
   );
 }
 
+/* ----------------------------- */
+/* Hero Section */
 export default function Hero() {
+  const photoRef = useRef<HTMLDivElement | null>(null);
+
+  // Gmail compose in browser
+  const openGmail = () => {
+    const email = "darsikanagaraja@gmail.com";
+    const subject = encodeURIComponent("Hiring Inquiry");
+    const body = encodeURIComponent(
+      "Hi Darsika,\n\nI would like to discuss potential collaboration or opportunities with you."
+    );
+    const gmailLink = `https://mail.google.com/mail/?view=cm&fs=1&to=${email}&su=${subject}&body=${body}`;
+    window.open(gmailLink, "_blank");
+  };
+
   return (
-    <section className="relative w-full h-screen flex items-center justify-center overflow-hidden">
-      {/* 3D Background */}
-      <div className="absolute inset-0 z-0">
+    <section className="relative w-full h-screen flex items-center overflow-hidden px-6 lg:px-16">
+      {/* StarField */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
         <Canvas camera={{ position: [0, 0, 1] }}>
           <StarField />
         </Canvas>
       </div>
-      
-      {/* Overlay Gradient */}
+
+      {/* Gradient */}
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/20 to-background z-0 pointer-events-none" />
 
       {/* Content */}
-      <div className="container mx-auto px-6 relative z-10 text-center">
+      <div className="relative z-10 w-full flex flex-col-reverse lg:flex-row items-center justify-between gap-12 lg:gap-16">
+        {/* LEFT */}
         <motion.div
-          initial={{ opacity: 0, y: 50 }}
+          initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="space-y-6"
+          transition={{ duration: 0.7 }}
+          className="flex-1 space-y-6"
         >
-          <motion.div 
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-            className="inline-block px-4 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 font-mono text-sm tracking-wider mb-4 backdrop-blur-sm"
-          >
-            PORTFOLIO 2025
-          </motion.div>
-          
-          <h1 className="text-5xl md:text-7xl font-bold font-heading tracking-tight leading-tight">
-            Hi, I'm <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600">Darsika Nagaraja</span>
+          {/* Name */}
+          <h1 className="text-5xl md:text-7xl font-bold">
+            Hi, I&apos;m{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600">
+              Darsika Nagaraja
+            </span>
           </h1>
-          
-          <h2 className="text-2xl md:text-3xl font-light text-white/80 font-sans max-w-3xl mx-auto">
+
+          <h2 className="text-2xl md:text-3xl text-white/80">
             Software Engineer | Full Stack Developer
           </h2>
-          
-          <p className="text-lg text-white/60 max-w-2xl mx-auto leading-relaxed">
-            Building scalable, user-centric web and mobile applications with modern 3D technologies and enterprise-grade architecture.
+
+          <p className="text-lg text-white/60 max-w-xl">
+            Building scalable, user-centric web and mobile applications with
+            modern 3D technologies and enterprise-grade architecture.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8">
+          {/* BUTTONS */}
+          <div className="flex flex-col sm:flex-row gap-4 pt-4">
             <motion.a
               href="#projects"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="px-8 py-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-lg shadow-[0_0_20px_rgba(6,182,212,0.4)] flex items-center gap-2"
+              className="px-8 py-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-lg flex items-center gap-2 shadow-md"
             >
               View Projects <ArrowRight size={20} />
             </motion.a>
-            
+
             <motion.a
-              href="#contact"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="px-8 py-4 rounded-xl bg-white/5 border border-white/10 text-white font-semibold text-lg hover:bg-white/10 backdrop-blur-md flex items-center gap-2 transition-all"
+              href="/Darsika_CV.pdf"
+              download
+              className="px-8 py-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-lg flex items-center gap-2 shadow-md"
             >
-              Contact Me <Mail size={20} />
+              Download CV <Download size={20} />
             </motion.a>
           </div>
 
-          <div className="flex items-center justify-center gap-6 mt-12 text-white/50">
-            <a href="https://github.com/Darsika633" target="_blank" rel="noopener noreferrer" className="hover:text-cyan-400 transition-colors transform hover:scale-110">
+          {/* SOCIAL ICONS */}
+          <div className="flex gap-6 pt-6 text-white/60">
+            <a
+              href="https://github.com/Darsika633"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-cyan-400 transition-colors"
+            >
               <Github size={24} />
             </a>
-            <a href="https://linkedin.com/in/darsika-nagaraja-25584b338" target="_blank" rel="noopener noreferrer" className="hover:text-cyan-400 transition-colors transform hover:scale-110">
+
+            <a
+              href="https://linkedin.com/in/darsika-nagaraja-25584b338"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-cyan-400 transition-colors"
+            >
               <Linkedin size={24} />
             </a>
-            <a href="mailto:darsikanagaraja@gmail.com" className="hover:text-cyan-400 transition-colors transform hover:scale-110">
+
+            <button
+              onClick={openGmail}
+              className="focus:outline-none hover:text-cyan-400 transition-colors"
+            >
               <Mail size={24} />
-            </a>
+            </button>
           </div>
+        </motion.div>
+
+        {/* RIGHT IMAGE */}
+        <motion.div
+          ref={photoRef}
+          initial={{ opacity: 0, scale: 0.85 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.6 }}
+          className="relative w-72 md:w-80 h-96 md:h-[28rem] flex-shrink-0"
+        >
+          <div className="absolute -inset-4 bg-cyan-500/20 rounded-3xl blur-3xl" />
+          <img
+            src="/Darsika.png"
+            alt="Darsika Nagaraja"
+            className="relative w-full h-full object-cover rounded-3xl border-4 border-cyan-500/30 shadow-xl"
+          />
         </motion.div>
       </div>
     </section>

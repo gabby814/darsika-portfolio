@@ -1,190 +1,79 @@
-import { motion } from "framer-motion";
-import { Mail, Phone, Check } from "lucide-react";
-import { Button } from "../ui/button";
-import { useState } from "react";
+// client/src/components/sections/Contact.tsx
+import React from "react";
+import { Mail, Phone } from "lucide-react";
 
 export default function Contact() {
-  const [showGmailOption, setShowGmailOption] = useState(false);
-  const [copiedEmail, setCopiedEmail] = useState(false);
-  const [copiedPhone, setCopiedPhone] = useState(false);
+  const email = "darsikanagaraja@gmail.com";
+  const phone = "+94765448776";
 
-  const copyToClipboard = (text: string, type: 'email' | 'phone') => {
-    navigator.clipboard.writeText(text).then(() => {
-      if (type === 'email') {
-        setCopiedEmail(true);
-        setTimeout(() => setCopiedEmail(false), 2000);
-      } else {
-        setCopiedPhone(true);
-        setTimeout(() => setCopiedPhone(false), 2000);
-      }
-    });
-  };
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6 },
-    },
-  };
-
-  const scaleVariants = {
-    hidden: { opacity: 0, scale: 0.8 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      transition: { duration: 0.5 },
-    },
+  // Opens Gmail compose in browser
+  const openEmailInBrowser = () => {
+    const subject = encodeURIComponent("Hiring Inquiry");
+    const body = encodeURIComponent(
+      "Hi Darsika,\n\nI hope you're doing well. I would like to discuss potential collaboration or opportunities with you.\n\nBest regards,\n"
+    );
+    const gmailLink = `https://mail.google.com/mail/?view=cm&fs=1&to=${email}&su=${subject}&body=${body}`;
+    window.open(gmailLink, "_blank");
   };
 
   return (
-    <section id="contact" className="py-32 relative overflow-hidden">
-      <div className="container mx-auto px-6 relative z-10">
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: false, amount: 0.3 }}
-          variants={containerVariants}
-          className="flex flex-col items-center justify-center max-w-2xl mx-auto"
-        >
+    <section id="contact" className="py-24 relative overflow-visible bg-transparent">
+      <div className="w-full px-6 lg:px-16">
+        <div className="mx-auto max-w-4xl text-center">
           {/* Heading */}
-          <motion.h2
-            variants={itemVariants}
-            className="text-5xl md:text-6xl font-bold font-heading text-white mb-6 text-center leading-tight"
-          >
-            Ready to <span className="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">Hire Me?</span>
-          </motion.h2>
+          <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
+            Interested in working together?{" "}
+            <span className="bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-blue-400">
+              Let&apos;s Connect
+            </span>
+          </h2>
 
-          {/* Description */}
-          <motion.p
-            variants={itemVariants}
-            className="text-lg text-white/70 text-center mb-12 leading-relaxed max-w-xl"
-          >
-            I'm actively looking for opportunities to contribute my skills and creativity to a forward-thinking company. If you're searching for a dedicated developer who values clean code, modern design, and impactful user experiences, I'd love to be part of your team. Hire me to help build reliable, high-quality solutions for your company.
-          </motion.p>
+          {/* Subheading / professional body */}
+          <p className="text-white/70 mb-8 text-lg md:text-xl leading-relaxed">
+            I&apos;m always excited to collaborate on challenging projects and
+            build innovative web and mobile applications. Whether you have an
+            idea, a project, or just want to chat about technology, feel free to
+            reach out — I&apos;m just an email away.
+          </p>
 
-          {/* Main Hire Me Button */}
-          <motion.div variants={itemVariants} className="w-full max-w-xs">
-            <motion.button
-              onClick={() => setShowGmailOption(!showGmailOption)}
-              data-testid="button-hire-me"
-              whileHover={{ scale: 1.05, boxShadow: "0 0 30px rgba(6, 182, 212, 0.6)" }}
-              whileTap={{ scale: 0.98 }}
-              className="w-full relative group"
+          {/* Hire Me button */}
+          <div className="mb-12">
+            <button
+              onClick={openEmailInBrowser}
+              className="relative z-50 inline-block px-10 py-4 bg-gradient-to-r from-cyan-400 to-blue-500 rounded-2xl text-white font-semibold text-lg shadow-2xl hover:scale-105 transition-transform"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-xl blur-lg opacity-75 group-hover:opacity-100 transition-opacity duration-300"></div>
-              <div className="relative px-8 py-4 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 rounded-xl text-white font-bold text-lg shadow-lg border-0 transition-all duration-300">
-                Hire Me
-              </div>
-            </motion.button>
-          </motion.div>
+              Send Me a Message
+            </button>
+          </div>
 
-          {/* Gmail Option */}
-          {showGmailOption && (
-            <motion.div
-              variants={scaleVariants}
-              initial="hidden"
-              animate="visible"
-              exit="hidden"
-              className="mt-8 flex flex-col items-center gap-4 w-full max-w-xs"
+          {/* Contact Icons */}
+          <div className="flex justify-center items-center gap-12">
+            {/* Email */}
+            <a
+              onClick={openEmailInBrowser}
+              className="flex flex-col items-center cursor-pointer"
             >
-              <p className="text-white/60 text-sm">Choose your contact method:</p>
-              <button
-                onClick={() => copyToClipboard('darsikanagaraja@gmail.com', 'email')}
-                data-testid="button-gmail"
-                type="button"
-                className="w-full group relative no-underline border-none bg-transparent cursor-pointer"
-              >
-                <div className="absolute inset-0 bg-gradient-to-r from-amber-500 to-orange-600 rounded-xl blur-lg opacity-0 group-hover:opacity-75 transition-opacity duration-300"></div>
-                <div className="relative flex items-center justify-center gap-2 px-8 py-3 bg-white/10 hover:bg-white/15 border border-white/20 hover:border-amber-500/50 rounded-xl text-white font-semibold transition-all duration-300 backdrop-blur-sm hover:scale-105">
-                  {copiedEmail ? (
-                    <>
-                      <Check className="w-5 h-5" />
-                      Copied!
-                    </>
-                  ) : (
-                    <>
-                      <Mail className="w-5 h-5" />
-                      Copy Email
-                    </>
-                  )}
-                </div>
-              </button>
-
-              <motion.button
-                onClick={() => setShowGmailOption(false)}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="text-white/50 hover:text-white/80 text-sm transition-colors duration-300"
-                type="button"
-              >
-                Cancel
-              </motion.button>
-            </motion.div>
-          )}
-
-          {/* Contact Info - Symmetric Layout */}
-          <motion.div
-            variants={itemVariants}
-            className="mt-16 pt-12 border-t border-white/10 w-full max-w-2xl"
-          >
-            <div className="flex items-center justify-center gap-16 md:gap-32">
-              {/* Email */}
-              <div className="flex flex-col items-center gap-4">
-                <button
-                  onClick={() => copyToClipboard('darsikanagaraja@gmail.com', 'email')}
-                  data-testid="link-email"
-                  type="button"
-                  className="w-16 h-16 rounded-xl bg-white/10 hover:bg-cyan-500/30 border border-white/20 hover:border-cyan-500 transition-all duration-300 hover:scale-110 group cursor-pointer flex items-center justify-center"
-                  title="Click to copy email"
-                >
-                  {copiedEmail ? (
-                    <Check className="w-8 h-8 text-green-400" />
-                  ) : (
-                    <Mail className="w-8 h-8 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
-                  )}
-                </button>
-                <p className="text-white/50 text-sm">{copiedEmail ? 'Copied!' : 'Email'}</p>
+              <div className="w-16 h-16 rounded-xl bg-white/10 flex items-center justify-center">
+                <Mail className="w-7 h-7 text-cyan-300" />
               </div>
+              <span className="text-white/60 text-sm mt-2">Email</span>
+            </a>
 
-              {/* Location - Center */}
-              <div className="flex flex-col items-center">
-                <p className="text-white/50 text-sm mb-1">Location</p>
-                <p className="text-white font-medium">Colombo, Sri Lanka</p>
-              </div>
-
-              {/* Phone */}
-              <div className="flex flex-col items-center gap-4">
-                <button
-                  onClick={() => copyToClipboard('+94765448776', 'phone')}
-                  data-testid="link-phone"
-                  type="button"
-                  className="w-16 h-16 rounded-xl bg-white/10 hover:bg-cyan-500/30 border border-white/20 hover:border-cyan-500 transition-all duration-300 hover:scale-110 group cursor-pointer flex items-center justify-center"
-                  title="Click to copy phone"
-                >
-                  {copiedPhone ? (
-                    <Check className="w-8 h-8 text-green-400" />
-                  ) : (
-                    <Phone className="w-8 h-8 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
-                  )}
-                </button>
-                <p className="text-white/50 text-sm">{copiedPhone ? 'Copied!' : 'Phone'}</p>
-              </div>
+            {/* Location */}
+            <div className="flex flex-col items-center">
+              <div className="text-white/60 text-sm mb-1">Location</div>
+              <div className="text-white font-medium">Colombo, Sri Lanka</div>
             </div>
-          </motion.div>
-        </motion.div>
+
+            {/* Phone */}
+            <a href={`tel:${phone}`} className="flex flex-col items-center">
+              <div className="w-16 h-16 rounded-xl bg-white/10 flex items-center justify-center">
+                <Phone className="w-7 h-7 text-cyan-300" />
+              </div>
+              <span className="text-white/60 text-sm mt-2">Call</span>
+            </a>
+          </div>
+        </div>
       </div>
     </section>
   );
